@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Generador de amigo secreto</title>
+<style>
+:root{
+  --green:#0f4a35; --green-d:#0a2a20; --cream:#fbf4e6; --ink:#2b1d14; --muted:#6b5a4c;
+  --red:#b3261e; --red-d:#8f1d17; --gold:#f0c060; --line:#e6d9c3;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--cream); line-height:1.5}
+.top{background:linear-gradient(180deg,#165039,var(--green-d)); color:var(--cream); padding:34px 20px 70px; text-align:center}
+.top h1{font-family:var(--serif); font-size:clamp(28px,6vw,38px); margin:0 0 8px}
+.top p{margin:0 auto; max-width:52ch; color:rgba(255,248,236,.85)}
+main{max-width:720px; margin:-44px auto 60px; padding:0 16px}
+.card{background:#fff; border-radius:18px; padding:24px 22px; margin-bottom:18px; box-shadow:0 6px 24px rgba(60,40,10,.12)}
+h2{font-family:var(--serif); font-size:22px; margin:0 0 14px; display:flex; align-items:center; gap:10px}
+h2 .n{display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--red); color:#fff; font:700 16px system-ui}
+label{display:block; font-weight:600; margin:14px 0 6px}
+label small{font-weight:400; color:var(--muted)}
+input[type=text],textarea{
+  width:100%; font:inherit; color:var(--ink); background:#fff; border:2px solid var(--line); border-radius:10px; padding:10px 12px;
+}
+textarea{resize:vertical; min-height:90px}
+input:focus,textarea:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(179,38,30,.15)}
+.hint{font-size:14px; color:var(--muted); margin:6px 0 0}
+details{margin-top:14px; border:1px solid var(--line); border-radius:10px; padding:10px 14px}
+summary{cursor:pointer; font-weight:600}
+button{font:inherit; cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.btn{border:0; border-radius:10px; padding:12px 18px; font-weight:700; background:var(--red); color:#fff}
+.btn:hover{background:var(--red-d)}
+.btn:disabled{opacity:.6; cursor:wait}
+.btn.alt{background:var(--green); }
+.btn.alt:hover{background:var(--green-d)}
+.btn.sm{padding:7px 12px; font-size:14px}
+.link{background:none; border:0; color:var(--red-d); text-decoration:underline; padding:0; font-size:14px}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.err{background:#fde8e6; border:1px solid #f2b8b3; color:#7a1812; border-radius:10px; padding:10px 14px; margin-top:14px; font-weight:600}
+.ok{background:#e7f4ec; border:1px solid #b5dcc3; color:#14452a; border-radius:10px; padding:12px 14px; margin-bottom:16px}
+.warn{background:#fff6dc; border:1px solid #f0d98c; color:#5c4607; border-radius:10px; padding:12px 14px; margin:16px 0}
+table{width:100%; border-collapse:collapse; margin:10px 0}
+th,td{text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+.hint code{white-space:nowrap}
+code{background:#f4ecda; padding:2px 7px; border-radius:6px; font-size:15px; word-break:break-all}
+ol{padding-left:22px; margin:8px 0}
+li{margin:4px 0}
+.step{margin-top:20px}
+.step h3{margin:0 0 6px; font-size:17px}
+.status{color:var(--muted); margin-left:6px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🎄 Generador de amigo secreto</h1>
+  <p>Creá la página de tu intercambio navideño en tres pasos. Todo ocurre en tu navegador: nada se sube a ningún servidor.</p>
+</div>
+
+<main>
+  <section class="card">
+    <h2><span class="n">1</span> El evento</h2>
+    <label for="title">Nombre del evento</label>
+    <input type="text" id="title" value="Intercambio navideño 2026">
+    <label for="date">Fecha y lugar <small>(opcional)</small></label>
+    <input type="text" id="date" placeholder="Sábado 20 de diciembre, 6:00 pm, casa de la abuela">
+    <label for="budget">Presupuesto <small>(opcional)</small></label>
+    <input type="text" id="budget" placeholder="₡10 000">
+    <label for="note">Mensaje para todos <small>(opcional)</small></label>
+    <input type="text" id="note" placeholder="Envuelvan el regalo y pónganle el nombre de quien lo recibe 🎁">
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span> Participantes</h2>
+    <label for="names">Una persona por línea</label>
+    <textarea id="names" rows="8" placeholder="Ana&#10;Luis&#10;María&#10;Carlos&#10;Sofía"></textarea>
+    <p class="hint">A cada persona se le crea un código de 7 dígitos. Si preferís elegirla vos, escribí <code>Nombre: contraseña</code>.</p>
+    <p class="hint"><button type="button" class="link" id="example">Cargar nombres de ejemplo</button></p>
+
+    <details>
+      <summary>Evitar que se toquen entre sí (parejas, hermanos…) — opcional</summary>
+      <label for="groups">Un grupo por línea, separado con &amp;</label>
+      <textarea id="groups" rows="3" placeholder="Ana &amp; Luis&#10;María &amp; Carlos &amp; Sofía"></textarea>
+      <p class="hint">Las personas de un mismo grupo nunca se van a tocar entre sí. Escribí los nombres igual que arriba.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span> Sortear</h2>
+    <div class="row">
+      <button class="btn" id="go" type="button">🎁 Hacer el sorteo</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="err" id="error" role="alert" hidden></div>
+  </section>
+
+  <section class="card" id="out" hidden>
+    <h2>✅ Sorteo listo</h2>
+    <div class="ok" id="okmsg"></div>
+
+    <div class="step">
+      <h3>A. Descargá la página</h3>
+      <p class="hint" style="margin-top:0">Este archivo contiene el sorteo cifrado. Es el que vas a publicar.</p>
+      <button class="btn alt" id="dlHtml" type="button">⬇️ Descargar index.html</button>
+    </div>
+
+    <div class="step">
+      <h3>B. Enviá a cada persona su contraseña</h3>
+      <div class="warn"><strong>Guardá esta lista ahora.</strong> No se almacena en ningún lado: si cerrás esta pestaña no se puede recuperar y habría que hacer un sorteo nuevo.</div>
+      <label for="url">Enlace de la página <small>(pegalo cuando ya la hayas publicado y se agrega a los mensajes)</small></label>
+      <input type="text" id="url" placeholder="https://tuusuario.github.io/amigo-secreto/">
+      <table>
+        <thead><tr><th>Persona</th><th>Contraseña</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="row">
+        <button class="btn sm alt" id="copyAll" type="button">Copiar todos los mensajes</button>
+        <button class="btn sm alt" id="dlTxt" type="button">Descargar lista (.txt)</button>
+        <span class="status" id="copied" role="status"></span>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3>C. Publicala</h3>
+      <details>
+        <summary>GitHub Pages (gratis, lo más simple)</summary>
+        <ol>
+          <li>Entrá a <strong>github.com</strong>, creá una cuenta si no tenés y tocá <strong>New repository</strong>.</li>
+          <li>Nombre: <code>amigo-secreto</code>. Dejalo en <strong>Public</strong> y creá el repositorio.</li>
+          <li><strong>Add file → Upload files</strong>, subí el <code>index.html</code> descargado y tocá <strong>Commit changes</strong>.</li>
+          <li><strong>Settings → Pages</strong>. En <em>Branch</em> elegí <code>main</code> y <code>/ (root)</code>, y guardá.</li>
+          <li>En uno o dos minutos queda en <code>https://TU-USUARIO.github.io/amigo-secreto/</code>. Ese es el enlace para compartir.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Vercel</summary>
+        <ol>
+          <li>Subí el <code>index.html</code> a un repositorio de GitHub como en los pasos 1 a 3 de arriba.</li>
+          <li>En <strong>vercel.com</strong>: <strong>Add New → Project</strong>, importá ese repositorio y tocá <strong>Deploy</strong>.</li>
+          <li>Te da un enlace <code>https://…vercel.app</code>. Si te pide iniciar sesión para verlo, desactivá <em>Vercel Authentication</em> en Settings → Deployment Protection.</li>
+        </ol>
+      </details>
+    </div>
+
+    <p class="hint" style="margin-top:22px">Sobre la seguridad: el sorteo viaja cifrado dentro de la página y solo se abre con la contraseña de cada persona, así que nadie lo ve mirando el código. Es una protección pensada para un juego familiar o de oficina, no para secretos de verdad. Podés participar tranquilo/a: esta pantalla nunca muestra quién le tocó a quién.</p>
+  </section>
+</main>
+
+<script>
+const VIEWER = "\u003c!DOCTYPE html>\n\u003chtml lang=\"es\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003cmeta name=\"robots\" content=\"noindex,nofollow\">\n\u003cmeta name=\"referrer\" content=\"no-referrer\">\n\u003cmeta name=\"theme-color\" content=\"#0a2a20\">\n\u003ctitle>__TITLE__\u003c/title>\n\u003cstyle>\n:root{\n  --bg1:#0a2a20; --bg2:#165039; --cream:#fff8ec; --ink:#2b1d14; --muted:#6b5a4c;\n  --red:#b3261e; --red-d:#8f1d17; --gold:#f0c060; --line:#e6d9c3;\n  --serif:\"Iowan Old Style\",\"Palatino Linotype\",Palatino,Georgia,serif;\n}\n*{box-sizing:border-box}\nhtml,body{margin:0}\nbody{\n  min-height:100vh; min-height:100dvh;\n  font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;\n  color:var(--cream);\n  background:\n    radial-gradient(900px 500px at 50% -10%, #1f7050 0%, transparent 65%),\n    linear-gradient(180deg,var(--bg2),var(--bg1));\n  background-attachment:fixed;\n  display:flex; justify-content:center; align-items:flex-start;\n  padding:36px 16px 56px; overflow-x:hidden;\n}\nmain{width:100%; max-width:440px; position:relative; z-index:1}\nheader{text-align:center; margin-bottom:26px}\n.eyebrow{margin:0; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold)}\nh1{font-family:var(--serif); font-weight:700; font-size:clamp(30px,9vw,42px); line-height:1.1; margin:.35em 0 .3em; text-wrap:balance}\n.chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0 0; padding:0; list-style:none}\n.chips li{background:rgba(255,248,236,.12); border:1px solid rgba(255,248,236,.22); border-radius:999px; padding:6px 13px; font-size:14px}\n.note{margin:14px auto 0; max-width:34ch; font-size:15px; line-height:1.5; color:rgba(255,248,236,.85)}\n\n.card{\n  background:var(--cream); color:var(--ink); border-radius:20px; padding:26px 22px;\n  box-shadow:0 18px 40px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.4) inset;\n}\nlabel{display:block; font-weight:600; margin-bottom:8px}\n.field{position:relative}\ninput{\n  width:100%; font:inherit; font-size:18px; color:var(--ink); background:#fff;\n  border:2px solid var(--line); border-radius:12px; padding:13px 52px 13px 14px;\n}\ninput:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 4px rgba(179,38,30,.15)}\n.toggle{\n  position:absolute; right:6px; top:50%; transform:translateY(-50%);\n  border:0; background:none; font-size:20px; padding:8px 10px; cursor:pointer; border-radius:8px;\n}\n.toggle:focus-visible{outline:2px solid var(--red)}\n.error{min-height:1.4em; margin:10px 0 4px; color:var(--red-d); font-size:14.5px; font-weight:600}\nbutton.primary{\n  width:100%; font:inherit; font-size:17px; font-weight:700; color:#fff; background:var(--red);\n  border:0; border-radius:12px; padding:14px 16px; cursor:pointer; transition:background .15s, transform .1s;\n}\nbutton.primary:hover{background:var(--red-d)}\nbutton.primary:active{transform:translateY(1px)}\nbutton.primary:disabled{opacity:.7; cursor:wait}\nbutton:focus-visible{outline:3px solid var(--gold); outline-offset:2px}\n.hint{margin:16px 0 0; font-size:14px; color:var(--muted); text-align:center}\n\n#result{text-align:center}\n.hello{margin:0; font-size:19px}\n.lead{margin:14px 0 4px; color:var(--muted); font-size:15px}\n.gift{font-size:64px; line-height:1; margin:6px 0 2px}\n.target{\n  font-family:var(--serif); font-weight:700; font-size:clamp(34px,11vw,48px); line-height:1.1;\n  color:var(--red); margin:6px 0 8px; overflow-wrap:anywhere; opacity:0; transform:scale(.85);\n}\n.target.on{opacity:1; transform:none; transition:opacity .5s ease, transform .5s cubic-bezier(.2,1.4,.4,1)}\n.shh{margin:6px 0 20px; color:var(--muted); font-size:15px}\nbutton.ghost{\n  font:inherit; font-weight:600; color:var(--ink); background:transparent;\n  border:2px solid var(--line); border-radius:12px; padding:11px 18px; cursor:pointer;\n}\nbutton.ghost:hover{border-color:var(--ink)}\n.gift.shake{animation:shake .9s ease-in-out}\n@keyframes shake{\n  0%,100%{transform:rotate(0)} 15%{transform:rotate(-12deg) scale(1.1)} 30%{transform:rotate(11deg) scale(1.1)}\n  45%{transform:rotate(-9deg) scale(1.15)} 60%{transform:rotate(8deg) scale(1.15)} 80%{transform:rotate(-3deg)}\n}\n\n.snow{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}\n.flake{position:absolute; top:-12px; background:#fff; border-radius:50%; opacity:.6; animation:fall linear infinite}\n@keyframes fall{to{transform:translate(var(--dx),108vh)}}\n@media (prefers-reduced-motion:reduce){\n  .snow{display:none}\n  .gift.shake{animation:none}\n  .target,.target.on{transition:none}\n}\n[hidden]{display:none !important}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv class=\"snow\" id=\"snow\" aria-hidden=\"true\">\u003c/div>\n\u003cmain>\n  \u003cheader>\n    \u003cp class=\"eyebrow\">🎄 Intercambio navideño\u003c/p>\n    \u003ch1 id=\"title\">Amigo secreto\u003c/h1>\n    \u003cul class=\"chips\" id=\"chips\">\u003c/ul>\n    \u003cp class=\"note\" id=\"note\" hidden>\u003c/p>\n  \u003c/header>\n\n  \u003csection class=\"card\" id=\"login\">\n    \u003cform id=\"form\" autocomplete=\"off\">\n      \u003clabel for=\"pw\">Tu contraseña personal\u003c/label>\n      \u003cdiv class=\"field\">\n        \u003cinput id=\"pw\" type=\"password\" inputmode=\"text\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" autocomplete=\"off\" required>\n        \u003cbutton type=\"button\" class=\"toggle\" id=\"toggle\" aria-label=\"Mostrar contraseña\" aria-pressed=\"false\">👁️\u003c/button>\n      \u003c/div>\n      \u003cp class=\"error\" id=\"error\" role=\"alert\">\u003c/p>\n      \u003cbutton class=\"primary\" id=\"go\" type=\"submit\">Descubrir a quién me tocó\u003c/button>\n    \u003c/form>\n    \u003cp class=\"hint\">La contraseña te la envió quien organiza. No importa si usás mayúsculas o minúsculas.\u003c/p>\n    \u003cnoscript>\u003cp class=\"error\">Esta página necesita JavaScript activado para funcionar.\u003c/p>\u003c/noscript>\n  \u003c/section>\n\n  \u003csection class=\"card\" id=\"result\" hidden aria-live=\"polite\">\n    \u003cp class=\"hello\">Hola, \u003cstrong id=\"who\">\u003c/strong> 👋\u003c/p>\n    \u003cp class=\"lead\">Tu amigo secreto es…\u003c/p>\n    \u003cdiv class=\"gift\" id=\"gift\" aria-hidden=\"true\">🎁\u003c/div>\n    \u003cp class=\"target\" id=\"target\">\u003c/p>\n    \u003cp class=\"shh\">Shhh… es un secreto 🤫\u003c/p>\n    \u003cbutton class=\"ghost\" id=\"back\" type=\"button\">Ocultar y salir\u003c/button>\n  \u003c/section>\n\u003c/main>\n\n\u003cscript>\n(() => {\n  const DATA = /*DATA*/null;\n  const $ = id => document.getElementById(id);\n  const enc = new TextEncoder(), dec = new TextDecoder();\n\n  // Misma normalización que usa el generador: sin acentos, sin mayúsculas, sin espacios.\n  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\\s+/g, '');\n  const toB64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\n  const fromB64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };\n\n  async function derive(password) {\n    const base = await crypto.subtle.importKey('raw', enc.encode(norm(password)), 'PBKDF2', false, ['deriveBits']);\n    const bits = new Uint8Array(await crypto.subtle.deriveBits(\n      { name: 'PBKDF2', salt: fromB64(DATA.salt), iterations: DATA.iter, hash: 'SHA-256' }, base, 384));\n    const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['decrypt']);\n    return { id: toB64(bits.slice(32, 48)), key };\n  }\n\n  // Nieve decorativa\n  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {\n    const snow = $('snow');\n    for (let i = 0; i \u003c 28; i++) {\n      const f = document.createElement('span');\n      const size = 3 + Math.random() * 5;\n      f.className = 'flake';\n      f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;` +\n        `animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;` +\n        `--dx:${(Math.random() * 80 - 40).toFixed(0)}px;opacity:${(0.35 + Math.random() * 0.45).toFixed(2)}`;\n      snow.appendChild(f);\n    }\n  }\n\n  const form = $('form'), input = $('pw'), err = $('error'), go = $('go');\n\n  if (!DATA) {\n    err.textContent = 'Esta es la plantilla vacía. Creá tu página con el generador.';\n    go.disabled = true;\n    return;\n  }\n\n  // Datos públicos del evento\n  $('title').textContent = DATA.title;\n  document.title = DATA.title;\n  const chip = (icon, text) => { const li = document.createElement('li'); li.textContent = icon + ' ' + text; $('chips').appendChild(li); };\n  if (DATA.date) chip('📅', DATA.date);\n  if (DATA.budget) chip('💰', 'Presupuesto: ' + DATA.budget);\n  if (DATA.note) { $('note').textContent = DATA.note; $('note').hidden = false; }\n\n  if (!(window.crypto && crypto.subtle)) {\n    err.textContent = 'Tu navegador no permite el cifrado en esta conexión. Abrí la página con https:// o desde un navegador actualizado.';\n    go.disabled = true;\n    return;\n  }\n\n  $('toggle').addEventListener('click', e => {\n    const show = input.type === 'password';\n    input.type = show ? 'text' : 'password';\n    e.currentTarget.setAttribute('aria-pressed', String(show));\n    e.currentTarget.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');\n    input.focus();\n  });\n\n  form.addEventListener('submit', async e => {\n    e.preventDefault();\n    err.textContent = '';\n    if (!norm(input.value)) return;\n    go.disabled = true;\n    go.textContent = 'Revisando…';\n    try {\n      const { id, key } = await derive(input.value);\n      const entry = DATA.entries.find(x => x.i === id);\n      if (!entry) throw new Error('no match');\n      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(entry.v) }, key, fromB64(entry.c));\n      show(JSON.parse(dec.decode(plain)));\n    } catch (_) {\n      err.textContent = 'Esa contraseña no es correcta. Revisá que esté bien escrita e intentá de nuevo.';\n      input.focus();\n      input.select();\n    } finally {\n      go.disabled = false;\n      go.textContent = 'Descubrir a quién me tocó';\n    }\n  });\n\n  function show(r) {\n    input.value = '';\n    input.type = 'password';\n    $('who').textContent = r.n;\n    const target = $('target'), gift = $('gift');\n    target.textContent = r.t;\n    target.classList.remove('on');\n    gift.classList.remove('shake');\n    $('login').hidden = true;\n    $('result').hidden = false;\n    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;\n    if (reduced) { target.classList.add('on'); return; }\n    void gift.offsetWidth;\n    gift.classList.add('shake');\n    setTimeout(() => target.classList.add('on'), 850);\n  }\n\n  $('back').addEventListener('click', () => {\n    $('result').hidden = true;\n    $('target').textContent = '';\n    $('who').textContent = '';\n    $('login').hidden = false;\n    input.focus();\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n";
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const enc = new TextEncoder();
+  const ITER = 310000;
+
+  // Debe coincidir con la normalización de la página de los participantes.
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '');
+  const nameKey = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const toB64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const fromB64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const escHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Números aleatorios sin sesgo
+  function rnd(n) {
+    const max = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1);
+    do { crypto.getRandomValues(a); } while (a[0] >= max);
+    return a[0] % n;
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  const genPass = () => String(1000000 + rnd(9000000)); // 7 dígitos, sin cero inicial
+
+  function parseInput() {
+    const title = $('title').value.trim() || 'Intercambio navideño';
+    const lines = $('names').value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length < 3) throw new Error('Necesitás al menos 3 participantes, uno por línea.');
+
+    const people = [], seenN = new Set(), seenP = new Set();
+    for (const line of lines) {
+      const k = line.indexOf(':');
+      const name = (k < 0 ? line : line.slice(0, k)).trim();
+      const pass = k < 0 ? '' : line.slice(k + 1).trim();
+      if (!name) throw new Error('Hay una línea sin nombre antes de los dos puntos.');
+      const nk = nameKey(name);
+      if (seenN.has(nk)) throw new Error(`El nombre «${name}» está repetido. Agregá un apellido o inicial para distinguirlos.`);
+      seenN.add(nk);
+      if (pass) {
+        if (norm(pass).length < 4) throw new Error(`La contraseña de «${name}» es muy corta (mínimo 4 caracteres).`);
+        if (seenP.has(norm(pass))) throw new Error(`La contraseña de «${name}» ya la usa otra persona. Cada una debe ser distinta.`);
+        seenP.add(norm(pass));
+      }
+      people.push({ name, pass, nk });
+    }
+    for (const p of people) {
+      if (p.pass) continue;
+      let g; do { g = genPass(); } while (seenP.has(norm(g)));
+      seenP.add(norm(g));
+      p.pass = g;
+    }
+
+    const forb = new Set();
+    for (const line of $('groups').value.split('\n').map(l => l.trim()).filter(Boolean)) {
+      const idx = line.split('&').map(s => s.trim()).filter(Boolean).map(nm => {
+        const i = people.findIndex(p => p.nk === nameKey(nm));
+        if (i < 0) throw new Error(`En las restricciones aparece «${nm}», que no está en la lista de participantes.`);
+        return i;
+      });
+      for (const a of idx) for (const b of idx) if (a !== b) forb.add(a + '|' + b);
+    }
+    return { title, people, forb };
+  }
+
+  // perm[i] = índice de la persona a la que le regala i
+  function drawPerm(n, forb) {
+    for (let t = 0; t < 60000; t++) {
+      const p = shuffle([...Array(n).keys()]);
+      if (p.every((r, i) => r !== i && !forb.has(i + '|' + r))) return p;
+    }
+    return null;
+  }
+
+  async function derive(password, salt) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(norm(password)), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, 384));
+    const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt']);
+    return { id: toB64(bits.slice(32, 48)), key };
+  }
+
+  function buildHtml(data) {
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    return VIEWER.replace('__TITLE__', () => escHtml(data.title)).replace('/*DATA*/null', () => json);
+  }
+
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+    const t = document.createElement('textarea');
+    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    t.remove(); return ok;
+  }
+
+  let result = null; // { title, html, people }
+
+  const message = p => {
+    const url = $('url').value.trim();
+    return `🎄 ¡Hola ${p.name}! Esta es tu contraseña para el intercambio «${result.title}»:\n\n${p.pass}\n\n` +
+      `Entrá acá para descubrir a quién te tocó regalar: ${url || '(enlace pendiente)'}`;
+  };
+
+  function flash(text) {
+    const el = $('copied'); el.textContent = text;
+    clearTimeout(flash.t); flash.t = setTimeout(() => el.textContent = '', 2500);
+  }
+
+  function renderResult() {
+    $('okmsg').textContent = `Listo: sorteo hecho para ${result.people.length} personas. Cada una solo puede ver a quién le toca con su propia contraseña.`;
+    const tb = $('rows'); tb.textContent = '';
+    result.people.forEach(p => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.textContent = p.name;
+      const td2 = document.createElement('td'); const c = document.createElement('code'); c.textContent = p.pass; td2.appendChild(c);
+      const td3 = document.createElement('td');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Copiar mensaje';
+      b.addEventListener('click', async () => flash(await copy(message(p)) ? `Mensaje de ${p.name} copiado` : 'No se pudo copiar'));
+      td3.appendChild(b);
+      tr.append(td1, td2, td3); tb.appendChild(tr);
+    });
+    $('out').hidden = false;
+    $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('go').addEventListener('click', async () => {
+    const err = $('error'), status = $('status'), go = $('go');
+    err.hidden = true; $('out').hidden = true;
+    go.disabled = true;
+    try {
+      if (!(window.crypto && crypto.subtle)) throw new Error('Este navegador no permite cifrado desde esta página. Abrila con una versión actual de Chrome, Edge, Firefox o Safari.');
+      const { title, people, forb } = parseInput();
+      const perm = drawPerm(people.length, forb);
+      if (!perm) throw new Error('No se pudo hacer un sorteo que cumpla todas las restricciones. Probá quitando algún grupo.');
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const entries = [];
+      for (let i = 0; i < people.length; i++) {
+        status.textContent = `Cifrando ${i + 1} de ${people.length}…`;
+        await new Promise(r => setTimeout(r, 0));
+        const { id, key } = await derive(people[i].pass, salt);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = enc.encode(JSON.stringify({ n: people[i].name, t: people[perm[i]].name }));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+        entries.push({ i: id, v: toB64(iv), c: toB64(ct) });
+      }
+      shuffle(entries); // el orden no revela nada
+
+      const data = {
+        title, date: $('date').value.trim(), budget: $('budget').value.trim(), note: $('note').value.trim(),
+        salt: toB64(salt), iter: ITER, entries
+      };
+      result = { title, html: buildHtml(data), people: people.map(p => ({ name: p.name, pass: p.pass })) };
+      status.textContent = '';
+      renderResult();
+    } catch (e) {
+      status.textContent = '';
+      err.textContent = e.message; err.hidden = false;
+    } finally {
+      go.disabled = false;
+    }
+  });
+
+  $('dlHtml').addEventListener('click', () => result && download('index.html', result.html, 'text/html'));
+  $('dlTxt').addEventListener('click', () => result && download('contrasenas-amigo-secreto.txt',
+    result.people.map(p => `${p.name}: ${p.pass}`).join('\n') + '\n', 'text/plain'));
+  $('copyAll').addEventListener('click', async () => {
+    if (!result) return;
+    flash(await copy(result.people.map(message).join('\n\n———\n\n')) ? 'Mensajes copiados' : 'No se pudo copiar');
+  });
+  $('example').addEventListener('click', () => {
+    $('names').value = 'Ana\nLuis\nMaría\nCarlos\nSofía\nDiego';
+    $('groups').value = 'Ana & Luis';
+  });
+})();
+</script>
+</body>
+</html>
